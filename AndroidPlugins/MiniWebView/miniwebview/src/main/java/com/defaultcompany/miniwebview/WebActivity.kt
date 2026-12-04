@@ -32,7 +32,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 
 /**
  * Полноэкранный WebView без адресной строки и кнопок.
- * Навигация внутри сайта; переходы на чужие домены блокируются/уходят во внешний браузер.
+ * https остаётся внутри WebView. Во внешнее приложение уходят только разрешённые схемы и intent не на https.
  */
 class WebActivity : AppCompatActivity() {
 
@@ -41,7 +41,6 @@ class WebActivity : AppCompatActivity() {
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
-    private val allowedHosts = mutableSetOf<String>()
     private val allowedExternalSchemes = EXTERNAL_SCHEMES.toMutableSet()
     private var extraHeaders: Map<String, String> = emptyMap()
     private val debuggable by lazy {
@@ -66,10 +65,6 @@ class WebActivity : AppCompatActivity() {
             finish() // только https
             return
         }
-        allowedHosts += uri.host!!.lowercase()
-        intent.getStringExtra(WebLauncher.EXTRA_EXTRA_HOSTS)
-            ?.split(',')?.map { it.trim().lowercase() }?.filter { it.isNotEmpty() }
-            ?.let(allowedHosts::addAll)
 
         extraHeaders = parseHeaders(intent.getStringExtra(WebLauncher.EXTRA_HEADERS))
         addExtraSchemes(intent.getStringExtra(WebLauncher.EXTRA_SCHEMES))
@@ -142,7 +137,7 @@ class WebActivity : AppCompatActivity() {
                 val scheme = u.scheme?.lowercase()
                 return when {
                     scheme == "about" -> false
-                    scheme == "https" -> if (isAllowed(u.host)) false else { openExternal(u); true }
+                    scheme == "https" -> false
                     scheme == "intent" -> { openIntentUri(u.toString()); true }
                     scheme != null && scheme in allowedExternalSchemes -> { openExternal(u); true }
                     else -> { logNavigation("blocked", u); true }
@@ -214,11 +209,6 @@ class WebActivity : AppCompatActivity() {
         }
     }
 
-    private fun isAllowed(host: String?): Boolean {
-        val h = host?.lowercase() ?: return false
-        return allowedHosts.any { h == it || h.endsWith(".$it") }
-    }
-
     private fun addExtraSchemes(raw: String?) {
         raw?.split(',')?.forEach { token ->
             val scheme = token.trim().lowercase()
@@ -249,14 +239,20 @@ class WebActivity : AppCompatActivity() {
         intent.addCategory(Intent.CATEGORY_BROWSABLE)
         intent.component = null
         intent.selector = null
+        val target = intent.data
+        if (target?.scheme?.lowercase() == "https") {
+            webView?.loadUrl(target.toString())
+            return
+        }
+        if (target?.scheme?.lowercase() == "http") {
+            logNavigation("blocked", target)
+            return
+        }
         try {
             startActivity(intent)
         } catch (_: ActivityNotFoundException) {
             val fallback = intent.getStringExtra("browser_fallback_url")?.let(Uri::parse)
-            if (fallback?.scheme?.lowercase() == "https") {
-                if (isAllowed(fallback.host)) webView?.loadUrl(fallback.toString())
-                else openExternal(fallback)
-            }
+            if (fallback?.scheme?.lowercase() == "https") webView?.loadUrl(fallback.toString())
         } catch (_: SecurityException) {
             logNavigation("blocked", parsed)
         }

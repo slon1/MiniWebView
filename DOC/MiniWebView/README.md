@@ -17,5 +17,5 @@
 `http`, `https`, `intent`, `file`, `content`, `javascript`, `data` через этот метод не добавляются.
 
 `intent://` разбирается через `Intent.parseUri`. Компонент и selector страницы сбрасываются,
-добавляется категория `BROWSABLE`. Если приложения нет, используется `browser_fallback_url`,
-и только если это `https`: свой домен грузится в WebView, чужой открывается во внешнем браузере.
+добавляется категория `BROWSABLE`. Если цель — `https`, страница грузится в WebView и браузер не открывается.
+Если приложения нет, `browser_fallback_url` с `https` тоже грузится в WebView.
