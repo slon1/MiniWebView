@@ -1,0 +1,37 @@
+apply plugin: 'com.android.library'
+
+dependencies {
+    implementation('androidx.appcompat:appcompat:1.7.0') {
+        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+    }
+    implementation('androidx.activity:activity:1.9.3') {
+        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+    }
+    implementation('androidx.core:core:1.13.1') {
+        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+    }
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
+}
+
+android {
+    namespace 'com.defaultcompany.miniwebview.deps'
+    compileSdk Integer.parseInt(getProperty('unity.compileSdkVersion'))
+    buildToolsVersion getProperty('unity.buildToolsVersion')
+
+    defaultConfig {
+        minSdk Integer.parseInt(getProperty('unity.minSdkVersion'))
+        targetSdk Integer.parseInt(getProperty('unity.targetSdkVersion'))
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}

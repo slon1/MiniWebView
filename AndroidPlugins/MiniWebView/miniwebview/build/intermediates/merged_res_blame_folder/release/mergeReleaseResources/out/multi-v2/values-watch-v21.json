@@ -1,0 +1,36 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.defaultcompany.miniwebview-release-25:/values-watch-v21/values-watch-v21.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\User\\AppData\\Local\\Temp\\cursor-sandbox-cache\\532c4a4c49bbfcd1d484c8a032e6f2a3\\gradle\\caches\\9.1.0\\transforms\\38ffaf1141a70cf7a7396bffa2a7d149\\workspace\\transformed\\appcompat-1.7.0\\res\\values-watch-v21\\values-watch-v21.xml",
+                    "from": {
+                        "startLines": "2,6,10",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "55,271,499",
+                        "endLines": "5,9,13",
+                        "endColumns": "12,12,12",
+                        "endOffsets": "266,494,724"
+                    }
+                }
+            ]
+        },
+        {
+            "outputFile": "com.defaultcompany.miniwebview-mergeReleaseResources-23:/values-watch-v21/values-watch-v21.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\User\\AppData\\Local\\Temp\\cursor-sandbox-cache\\532c4a4c49bbfcd1d484c8a032e6f2a3\\gradle\\caches\\9.1.0\\transforms\\38ffaf1141a70cf7a7396bffa2a7d149\\workspace\\transformed\\appcompat-1.7.0\\res\\values-watch-v21\\values-watch-v21.xml",
+                    "from": {
+                        "startLines": "2,6,10",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "55,271,499",
+                        "endLines": "5,9,13",
+                        "endColumns": "12,12,12",
+                        "endOffsets": "266,494,724"
+                    }
+                }
+            ]
+        }
+    ]
+}

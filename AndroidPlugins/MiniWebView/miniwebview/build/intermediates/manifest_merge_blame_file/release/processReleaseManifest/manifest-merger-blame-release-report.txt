@@ -1,0 +1,27 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.defaultcompany.miniwebview" >
+4
+5    <uses-sdk android:minSdkVersion="24" />
+6
+7    <uses-permission android:name="android.permission.INTERNET" />
+7-->J:\work\Town\MiniWebView\AndroidPlugins\MiniWebView\miniwebview\src\main\AndroidManifest.xml:4:5-67
+7-->J:\work\Town\MiniWebView\AndroidPlugins\MiniWebView\miniwebview\src\main\AndroidManifest.xml:4:22-64
+8
+9    <application>
+9-->J:\work\Town\MiniWebView\AndroidPlugins\MiniWebView\miniwebview\src\main\AndroidManifest.xml:6:5-13:19
+10        <activity
+10-->J:\work\Town\MiniWebView\AndroidPlugins\MiniWebView\miniwebview\src\main\AndroidManifest.xml:7:9-12:125
+11            android:name="com.defaultcompany.miniwebview.WebActivity"
+11-->J:\work\Town\MiniWebView\AndroidPlugins\MiniWebView\miniwebview\src\main\AndroidManifest.xml:8:13-70
+12            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"
+12-->J:\work\Town\MiniWebView\AndroidPlugins\MiniWebView\miniwebview\src\main\AndroidManifest.xml:12:13-122
+13            android:exported="false"
+13-->J:\work\Town\MiniWebView\AndroidPlugins\MiniWebView\miniwebview\src\main\AndroidManifest.xml:9:13-37
+14            android:theme="@style/Theme.AppCompat.NoActionBar"
+14-->J:\work\Town\MiniWebView\AndroidPlugins\MiniWebView\miniwebview\src\main\AndroidManifest.xml:10:13-63
+15            android:windowSoftInputMode="adjustResize" />
+15-->J:\work\Town\MiniWebView\AndroidPlugins\MiniWebView\miniwebview\src\main\AndroidManifest.xml:11:13-55
+16    </application>
+17
+18</manifest>
