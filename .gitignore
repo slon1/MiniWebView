@@ -116,6 +116,9 @@ crashlytics-build.properties
 # Android Gradle generated files
 /[Aa]ssets/Plugins/Android/**/*.gradle.backup*
 /[Aa]ssets/Plugins/Android/**/local.properties
+AndroidPlugins/**/build/
+AndroidPlugins/**/.gradle/
+local.properties
 
 # Test Framework generated files
 /[Aa]ssets/Resources/PerformanceTestRunInfo.json

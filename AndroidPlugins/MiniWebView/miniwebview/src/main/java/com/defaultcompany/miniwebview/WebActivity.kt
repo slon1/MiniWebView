@@ -3,11 +3,14 @@ package com.defaultcompany.miniwebview
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
+import java.net.URISyntaxException
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
@@ -39,7 +42,11 @@ class WebActivity : AppCompatActivity() {
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private val allowedHosts = mutableSetOf<String>()
+    private val allowedExternalSchemes = EXTERNAL_SCHEMES.toMutableSet()
     private var extraHeaders: Map<String, String> = emptyMap()
+    private val debuggable by lazy {
+        (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    }
 
     private val fileChooser =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -65,6 +72,8 @@ class WebActivity : AppCompatActivity() {
             ?.let(allowedHosts::addAll)
 
         extraHeaders = parseHeaders(intent.getStringExtra(WebLauncher.EXTRA_HEADERS))
+        addExtraSchemes(intent.getStringExtra(WebLauncher.EXTRA_SCHEMES))
+        WebView.setWebContentsDebuggingEnabled(debuggable)
 
         // Полноэкранный режим + безопасные отступы (вырез, клавиатура)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -130,10 +139,13 @@ class WebActivity : AppCompatActivity() {
                 // Фильтруем только переходы верхнего уровня. iframe с играми других доменов не трогаем.
                 if (!request.isForMainFrame) return false
                 val u = request.url
-                return when (u.scheme?.lowercase()) {
-                    "about" -> false
-                    "https" -> if (isAllowed(u.host)) false else { openExternal(u); true }
-                    else -> true // http, intent://, custom-схемы: блокируем
+                val scheme = u.scheme?.lowercase()
+                return when {
+                    scheme == "about" -> false
+                    scheme == "https" -> if (isAllowed(u.host)) false else { openExternal(u); true }
+                    scheme == "intent" -> { openIntentUri(u.toString()); true }
+                    scheme != null && scheme in allowedExternalSchemes -> { openExternal(u); true }
+                    else -> { logNavigation("blocked", u); true }
                 }
             }
 
@@ -207,8 +219,53 @@ class WebActivity : AppCompatActivity() {
         return allowedHosts.any { h == it || h.endsWith(".$it") }
     }
 
+    private fun addExtraSchemes(raw: String?) {
+        raw?.split(',')?.forEach { token ->
+            val scheme = token.trim().lowercase()
+            if (SCHEME_NAME.matches(scheme) && scheme !in BLOCKED_SCHEMES) {
+                allowedExternalSchemes += scheme
+            }
+        }
+    }
+
     private fun openExternal(uri: Uri) {
-        try { startActivity(Intent(Intent.ACTION_VIEW, uri)) } catch (_: ActivityNotFoundException) {}
+        logNavigation("external", uri)
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri))
+        } catch (_: ActivityNotFoundException) {
+        } catch (_: SecurityException) {
+            logNavigation("blocked", uri)
+        }
+    }
+
+    private fun openIntentUri(url: String) {
+        val parsed = Uri.parse(url)
+        logNavigation("intent", parsed)
+        val intent = try {
+            Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
+        } catch (_: URISyntaxException) {
+            return
+        }
+        intent.addCategory(Intent.CATEGORY_BROWSABLE)
+        intent.component = null
+        intent.selector = null
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            val fallback = intent.getStringExtra("browser_fallback_url")?.let(Uri::parse)
+            if (fallback?.scheme?.lowercase() == "https") {
+                if (isAllowed(fallback.host)) webView?.loadUrl(fallback.toString())
+                else openExternal(fallback)
+            }
+        } catch (_: SecurityException) {
+            logNavigation("blocked", parsed)
+        }
+    }
+
+    /** scheme://host без query и fragment, чтобы не писать токены в лог. */
+    private fun logNavigation(kind: String, uri: Uri) {
+        if (!debuggable) return
+        Log.d(LOG_TAG, "$kind: ${uri.scheme ?: ""}://${uri.host ?: ""}")
     }
 
     private fun hideCustomView() {
@@ -242,6 +299,13 @@ class WebActivity : AppCompatActivity() {
 
     private companion object {
         const val STATE_KEY = "webViewState"
+        const val LOG_TAG = "MiniWebView"
         val HEADER_NAME = Regex("^[A-Za-z0-9_.-]+$")
+        val SCHEME_NAME = Regex("^[a-z][a-z0-9+.-]*$")
+        val EXTERNAL_SCHEMES = setOf("upi", "tg", "whatsapp", "mailto", "tel")
+        val BLOCKED_SCHEMES = setOf(
+            "file", "content", "javascript", "data", "blob",
+            "http", "https", "about", "ftp", "intent", "android-app"
+        )
     }
 }
